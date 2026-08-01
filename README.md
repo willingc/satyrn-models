@@ -3,7 +3,42 @@
 Fine-tune Qwen2.5-Coder-7B on PEP 750 template strings (t-strings) using
 MLX LoRA on Apple Silicon.
 
-## Pipeline
+## SP0–SP2 rebuild (in progress, this branch)
+
+**What it is.** A rebuild of this repo's training-data pipeline as an
+installable `src/satyrn_model/` package, replacing the three loose scripts
+below (`make_data.py`, `main.py`, `eval.py`) entirely. It covers scaffold +
+oracle (SP0), the measurement spine — benchmark, contamination gate, baseline
+ladder (SP1) — and stdlib-only harvest plus a first training run (SP2).
+Pattern-based corpus synthesis at scale (SP5) is a separate, later track with
+its own branch.
+
+**Why it's needed.** A throwaway spike (branch
+`worktree-overnight-tstrings-spike`, not merged) already ran a version of
+this pipeline end-to-end and proved the underlying loop works: the base model
+emits zero t-strings, a LoRA fine-tune on a small corpus learns to reproduce
+its own training prompts, and n=24 examples produce no generalization to
+held-out tasks (memorization, not transfer). But the spike also surfaced a
+recurring bug class — three separate defects, all "wrong, but passes its own
+test," none caught by the test suite, only by someone actively trying to
+break it. One of them appeared *inside* the gate built to stop its
+predecessor. This rebuild exists to fix that class structurally rather than
+carry the spike's code forward. Full history:
+[spike findings](docs/superpowers/research/2026-07-31-spike-findings.md).
+
+**How it will work.** Every check that can let a wrong example through is
+either made structurally impossible (e.g. a hidden test's expected value can
+only come from an `ExecutedExpectation`, which has no public constructor
+other than actually running code) or, where only a gate is possible (e.g.
+anti-vacuity), given its own adversarial test that proves its rejection
+traces to the right verification layer — enforced by a typed
+`Rejection(layer, reason)` result and a meta-test that fails CI if any
+registered gate lacks a fixture. The oracle itself (pytest in an isolated
+subprocess, never in-process `exec`) is covered by the same rule. Full
+design: [SP0–SP2 rebuild spec](docs/superpowers/specs/2026-08-01-sp0-sp2-rebuild-design.md);
+task-by-task build: [implementation plan](docs/superpowers/plans/2026-08-01-sp0-sp2-rebuild.md).
+
+## Pipeline (current `main`, being replaced by the rebuild above)
 
 ```bash
 # 1. Generate verified training data (requires Python 3.14+)
