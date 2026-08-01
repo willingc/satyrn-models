@@ -1,17 +1,19 @@
 # satyrn-model
 
-Fine-tune Qwen2.5-Coder-7B on PEP 750 template strings (t-strings) using
-MLX LoRA on Apple Silicon.
+Verification, measurement, training, and evaluation infrastructure for
+teaching code models post-cutoff Python features.
 
-## SP0–SP2 rebuild (in progress, this branch)
+## Provider rebuild (in progress, this branch)
 
-**What it is.** A rebuild of this repo's training-data pipeline as an
-installable `src/satyrn_model/` package, replacing the three loose scripts
-below (`make_data.py`, `main.py`, `eval.py`) entirely. It covers scaffold +
-oracle (SP0), the measurement spine — benchmark, contamination gate, baseline
-ladder (SP1) — and stdlib-only harvest plus a first training run (SP2).
-Pattern-based corpus synthesis at scale (SP5) is a separate, later track with
-its own branch.
+**What it is.** A rebuild of the package that verifies externally produced
+datasets, guards an independent benchmark, trains models, and evaluates the
+result. It replaces `make_data.py`, `main.py`, and `eval.py` with versioned
+provider contracts and reproducible run artifacts.
+
+It does not harvest CPython, extract literals, author seeds, generate patterns,
+or decide corpus composition. The t-string-data effort on
+`worktree-sp5-corpus-brainstorm` owns those jobs and publishes versioned dataset
+snapshots for this provider to ingest.
 
 **Why it's needed.** A throwaway spike (branch
 `worktree-overnight-tstrings-spike`, not merged) already ran a version of
@@ -26,17 +28,18 @@ predecessor. This rebuild exists to fix that class structurally rather than
 carry the spike's code forward. Full history:
 [spike findings](docs/superpowers/research/2026-07-31-spike-findings.md).
 
-**How it will work.** Every check that can let a wrong example through is
-either made structurally impossible (e.g. a hidden test's expected value can
-only come from an `ExecutedExpectation`, which has no public constructor
-other than actually running code) or, where only a gate is possible (e.g.
-anti-vacuity), given its own adversarial test that proves its rejection
-traces to the right verification layer — enforced by a typed
-`Rejection(layer, reason)` result and a meta-test that fails CI if any
-registered gate lacks a fixture. The oracle itself (pytest in an isolated
-subprocess, never in-process `exec`) is covered by the same rule. Full
-design: [SP0–SP2 rebuild spec](docs/superpowers/specs/2026-08-01-sp0-sp2-rebuild-design.md);
-task-by-task build: [implementation plan](docs/superpowers/plans/2026-08-01-sp0-sp2-rebuild.md).
+**How it will work.** Dataset producers provide reference programs,
+declarative checks, policy IDs, and provenance—not trusted expected literals.
+The provider executes each reference in an isolated subprocess, derives the
+expected observations, and verifies candidates with typed failure stages.
+Executable adversarial cases prove every stage. The same provider owns
+contamination checks, the benchmark, model baselines, training rendering and
+loss masking, fine-tuning, memorization measurement, and final evaluation.
+
+The current design record is the
+[SP0–SP2 rebuild spec](docs/superpowers/specs/2026-08-01-sp0-sp2-rebuild-design.md).
+The executable successor is the
+[provider implementation plan](docs/superpowers/plans/2026-08-01-verification-measurement-training.md).
 
 ## Pipeline (current `main`, being replaced by the rebuild above)
 

@@ -1,5 +1,13 @@
 # satyrn-model Roadmap
 
+> **Provider-branch note:** this snapshot predates the provider/consumer split
+> and is retained only as project history. Execute the
+> [provider plan](plans/2026-08-01-verification-measurement-training.md), not
+> this snapshot's SP2 harvest or SP3/SP5 data tasks. CPython/PEP extraction,
+> seeds, patterns, composition, and dataset publication belong to
+> `worktree-sp5-corpus-brainstorm`, whose roadmap is the reconciled
+> project-wide roadmap.
+
 The specs in `docs/superpowers/specs/` and plans in `docs/superpowers/plans/`
 are the source of truth for *what* each task does. This file is the cross-task
 index: sequence, status, and links.
