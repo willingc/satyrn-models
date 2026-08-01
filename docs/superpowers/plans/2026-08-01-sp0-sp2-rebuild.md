@@ -1,5 +1,16 @@
 # SP0-SP2 Rebuild Implementation Plan
 
+> **Status: superseded for implementation.** Do not execute Tasks 1–18. The
+> standalone plan was reviewed and found to contain incompatible harvest,
+> expected-value, anti-vacuity, benchmark, and training wiring. Its
+> threat-model requirements transfer to the Shared Foundation milestone on
+> `worktree-sp5-corpus-brainstorm`, where one verifier and final corpus-row
+> contract will serve both `harvest` and `authoring`.
+
+> **Retained value:** preserve the defect model and adversarial-fixture
+> obligations when writing the merged plan. SP0 R1's reset/quarantine plan is
+> independently executable; this plan is not its successor.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Rebuild satyrn-model's t-string training pipeline as an installable

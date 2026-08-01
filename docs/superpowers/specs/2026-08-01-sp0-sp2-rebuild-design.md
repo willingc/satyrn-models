@@ -1,7 +1,9 @@
 # SP0–SP2 Rebuild: Measurement Spine + Stdlib Harvest, Threat-Model-First
 
-Status: Brainstormed and approved by the user on 2026-08-01, reviewed by Fable
-mid-brainstorm (Section 2 revised in response). Not yet planned.
+Status: Decision record retained after convergence on 2026-08-01. Its
+threat-model requirements are mandatory, but its standalone implementation is
+superseded by the Shared Foundation milestone on
+`worktree-sp5-corpus-brainstorm`. Do not implement this as a separate pipeline.
 
 Input documents, required reading:
 
@@ -15,6 +17,20 @@ Input documents, required reading:
   §3.1–3.8 this rebuild inherits unless amended below.
 - [Roadmap](../../roadmap.md) — SP0/SP1/SP2/SP5 rung definitions.
 
+## Implementation disposition
+
+This document remains the source for the defect model: cross-module resolution
+must be deleted, expected values must be produced from executed reference code,
+and every rejection path needs an adversarial witness. The implementation
+cannot proceed from this document alone, however. It must be reconciled with
+SP5's `Seed`/`Exercise`/`Property` rendering model into one shared corpus row,
+verifier, provenance, and contamination contract.
+
+The reviewed standalone plan is therefore non-executable. In particular, its
+public `CorpusRow`/`ExecutedExpectation` construction, generic AST-mutant
+anti-vacuity check, harvest extraction path, and incomplete training/evaluation
+wiring must be redesigned in the merged plan rather than repaired locally.
+
 ## 1. Scope
 
 **In scope**: SP0 (scaffold + oracle), SP1 (measurement spine — benchmark,
@@ -23,10 +39,9 @@ harvest, first training run). Treated as **one combined rebuild**, not three
 separate spec/plan cycles — the spike ran them as one closed loop, and they
 share one threat model.
 
-**Out of scope**: SP5 (pattern-based synthesis at scale) — already has its own
-worktree (`worktree-sp5-corpus-brainstorm`) and brainstorm cycle in progress.
-Nothing here blocks it; harvest's corpus-row schema and gate contracts are
-designed to be reused, not duplicated, when SP5 lands.
+**Out of scope**: SP5's authoring-specific seed, pattern, review, and scale
+work. It is no longer a later consumer of this rebuild: the two tracks meet in
+the Shared Foundation, then share its corpus-row schema and gate contracts.
 
 **Explicitly discarded**: `main.py`, `make_data.py`, `eval.py` in their
 current form, per the original spec §2. The spike's code is also not carried
