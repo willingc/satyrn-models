@@ -12,8 +12,9 @@ The specs in `docs/superpowers/specs/` and plans in `docs/superpowers/plans/`
 are the source of truth for *what* each task does. This file is the cross-task
 index: sequence, status, and links.
 
-**Next task:** SP0 R1 — repo reset. Nothing else may start first: SP0 R1
-discards the placeholder scripts whose two verified defects
+**Next task:** SP0 R2 — versioned dataset and policy contracts. SP0 R1 (repo
+reset) completed in provider commit `9aad0d4`; it discarded the placeholder
+scripts whose two verified defects
 ([contamination](#verified-findings), [blind oracle](#verified-findings))
 would otherwise contaminate every downstream measurement.
 
@@ -47,7 +48,7 @@ that the roadmap is built to avoid repeating:
 
 | ID | Finding | Status |
 |----|---------|--------|
-| F-CONTAM | 7 of 10 `eval.py` prompts are byte-identical to `make_data.py` training descriptions; 2 more differ cosmetically. Reported pass rates are memorization scores. | Open — closed by SP0 R1 + SP1 R3 |
+| F-CONTAM | 7 of 10 `eval.py` prompts are byte-identical to `make_data.py` training descriptions; 2 more differ cosmetically. Reported pass rates are memorization scores. | Legacy source closed by SP0 R1; benchmark contamination gate remains SP1 R3 |
 | F-BLIND-ORACLE | `validate_snippet` defines success as "did not raise," so an f-string answer to a template task passes, as does `pass`. The harness cannot see the prior-fallback failure mode. | Open — closed by SP0 R3 |
 | F-STALE-CPYTHON | The CPython source was a **fork** (`t-strings/cpython`) on an in-progress docs branch dated 2025-06-17, ~4 months pre-3.14.0, missing `string.templatelib.convert()` entirely — the canonical `!r`/`!s`/`!a` helper, and precisely the renderer idiom this project teaches. | **Closed 2026-07-30.** Replaced by a shallow clone of official upstream `python/cpython` at tag `v3.14.5` (`~/projects/pauleveritt/cpython-3.14.5`, 157 MB), matching the verifying interpreter. Old checkout removed; its branch survives on the fork's remote. |
 
@@ -62,7 +63,7 @@ first real evidence arrives in SP1.
 
 | Rung | Summary | State |
 |------|---------|-------|
-| R1 | **Repo reset.** Retire `main.py`, `make_data.py`, `eval.py`. Preserve the 24 hand-written examples as *seed material only*, tagged as unverified-provenance so they can never silently enter a corpus (their descriptions are the F-CONTAM source and must be quarantined from the benchmark). Establish `docs/superpowers/{specs,plans,research}/`. | Pending |
+| R1 | **Repo reset.** Retire `main.py`, `make_data.py`, `eval.py`. Preserve the 24 hand-written examples as *seed material only*, tagged as unverified-provenance so they can never silently enter a corpus (their descriptions are the F-CONTAM source and must be quarantined from the benchmark). Establish `docs/superpowers/{specs,plans,research}/`. | Complete — `9aad0d4` |
 | R2 | **Corpus record schema.** The format-neutral row of spec §3.6: task, reference solution, hidden tests, provenance (source file, upstream commit/tag, verifying interpreter version). Renderers to training format come later, deliberately — the FIM-vs-chat decision stays deferred. | Pending |
 | R3 | **Oracle harness** (closes F-BLIND-ORACLE). pytest in a subprocess, with timeout. Three checks per task: hidden asserts, `Template`-was-constructed, and an old-form canary rejecting f-string/`.format()` solutions. **Verification obligation:** a deliberately planted f-string solution to a template task must be demonstrated to *fail*, live — not asserted in prose. | Pending |
 | R4 | **Project-local skills.** `harvest-corpus`, `verify-example`, `eval-run` in `.claude/skills/`, written to encode the conventions R2/R3 actually established. Not written speculatively — a skill describing a convention that does not yet exist is a liability. | Pending |
