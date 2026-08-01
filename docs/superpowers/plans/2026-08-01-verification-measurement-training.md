@@ -140,12 +140,18 @@ Target files: `src/satyrn_model/contracts/`,
 
 ## Task 2: Reference execution and expectation materialization
 
-Implement a subprocess protocol that:
+Implement a versioned, fail-closed OS-sandboxed subprocess protocol that:
 
 1. executes the reference program;
 2. evaluates every `CheckSpec` against its resulting namespace;
 3. returns typed, serialization-safe observations with interpreter provenance;
 4. refuses partial results when collection, import, or execution failed.
+
+The sandbox profile denies network access, host secrets and writable host
+mounts; it supplies a read-only runtime, empty quota-limited scratch directory,
+and process/CPU/memory/time limits. Every execution evidence record carries the
+sandbox backend and profile version. If the required sandbox is unavailable,
+return `InfrastructureFailure`; never run unsandboxed as a fallback.
 
 Materialized observations are internal evidence keyed by task content,
 interpreter, lockfile, timeout, and contract version. They are not public row
@@ -155,7 +161,9 @@ facts-first authoring, but ingest never accepts those copies back as evidence;
 it derives or retrieves evidence from the provider-owned environment key.
 
 Acceptance includes planted swallowed-import, partial-execution, timeout,
-non-evaluable-repr, and interpreter-mismatch cases.
+non-evaluable-repr, interpreter-mismatch, network attempt, host-file attempt,
+child-process escape attempt, and deterministic side-effect cases. The canonical
+consumer fixture asserts the sandbox profile/version field.
 
 Target files: `src/satyrn_model/execution/reference.py`,
 `src/satyrn_model/execution/protocol.py`, and

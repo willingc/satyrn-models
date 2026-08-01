@@ -152,6 +152,23 @@ own gates never treated as a threat surface: fixtures prove that assertion
 failure, import/collection failure, timeout, and an abnormal subprocess exit
 cannot be conflated.
 
+### 3.4.1 Execution confinement is a release contract
+
+Subprocess isolation and a timeout bound resource use; neither confines
+untrusted code. Before a provider release may accept externally produced
+references or candidates, execution must be fail-closed inside a versioned
+OS-level sandbox profile. The profile denies network access, exposes no host
+secrets or writable host mounts, uses a read-only runtime plus an empty,
+quota-limited scratch directory, and applies process/CPU/memory/time limits.
+The provider records the sandbox backend and profile version in execution
+evidence. If the required profile cannot be established, it returns an
+`InfrastructureFailure`, not an unsandboxed fallback result.
+
+The contract fixture and adversarial registry cover attempted network access,
+host-file access, child-process escape, and a deterministic side effect. This
+is a provider execution guarantee, complementary to the producer's stricter
+AST safety filter for third-party literals.
+
 ### 3.5 Prompt↔solution alignment
 
 This is a producer responsibility, not a provider structural claim. The

@@ -30,7 +30,8 @@ carry the spike's code forward. Full history:
 
 **How it will work.** Dataset producers provide reference programs,
 declarative checks, policy IDs, and provenance—not trusted expected literals.
-The provider executes each reference in an isolated subprocess, derives the
+The provider executes each reference in a fail-closed OS-level sandboxed
+subprocess, derives the
 expected observations, and verifies candidates with typed failure stages.
 Executable adversarial cases prove every stage. The same provider owns
 contamination checks, the benchmark, model baselines, training rendering and
