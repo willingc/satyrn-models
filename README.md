@@ -17,6 +17,22 @@ and producing trustworthy evidence about the training approach. A negative
 result is still a successful result. When this phase ends, we will rebuild the
 SDD and restart the project at [`satyrn-ai`](https://github.com/satyrn-ai).
 
+## Why this effort exists
+
+The base model scored 0/11 on held-out t-string tasks, both zero-shot and with
+the API in its prompt, consistently falling back to the much stronger
+pretraining prior for f-strings. A LoRA run on 24 examples reproduced its
+training prompts at about 100% while still scoring 0% held out. The lesson is
+that the pipeline is not the binding constraint: trustworthy scale and
+independent measurement are.
+
+The spike also found a more dangerous failure mode: examples could be valid
+Python and pass their own checks while teaching the wrong thing. The provider
+exists to make reference-derived observations, typed rejection stages,
+anti-vacuity qualification, contamination halts, and adversarial gate tests
+the durable machinery around every future dataset—not to manufacture the
+t-string examples itself.
+
 ## Provider scope
 
 This branch verifies externally produced datasets, guards an independent
@@ -55,6 +71,48 @@ The implementation sequence is the
 - [Dataset workflow spec](docs/superpowers/specs/2026-07-30-dataset-workflow-design.md)
 - [Provider rebuild spec](docs/superpowers/specs/2026-08-01-sp0-sp2-rebuild-design.md)
 - [Provider implementation plan](docs/superpowers/plans/2026-08-01-verification-measurement-training.md)
+
+## Superpowers resources for this phase
+
+These are the authoritative resources for the provider rebuild, in reading
+order:
+
+1. [Spike findings](docs/superpowers/research/2026-07-31-spike-findings.md) —
+   verified evidence, the recurring defect class, and expired decisions.
+2. [Dataset methodology](DATASET_METHODOLOGY.md) — literature review and
+   corrections that constrain the workflow.
+3. [Dataset workflow spec](docs/superpowers/specs/2026-07-30-dataset-workflow-design.md) —
+   parent workflow decisions.
+4. [Provider threat-model spec](docs/superpowers/specs/2026-08-01-sp0-sp2-rebuild-design.md) —
+   provider boundary, invariants, and adversarial obligations.
+5. [Provider implementation plan](docs/superpowers/plans/2026-08-01-verification-measurement-training.md) —
+   the executable task sequence; Task 0 is complete in this branch.
+6. [Roadmap](docs/superpowers/roadmap.md) — historical cross-project index;
+   use the provider plan for current task order.
+
+The companion `worktree-sp5-corpus-brainstorm` is the producer-side project.
+It owns sources, seeds, patterns, composition, and dataset snapshots. Do not
+copy its authoring code into this provider package.
+
+## First prompt
+
+Start the next implementation cycle with this prompt from the repository root:
+
+```text
+Read README.md, docs/superpowers/research/2026-07-31-spike-findings.md,
+docs/superpowers/specs/2026-08-01-sp0-sp2-rebuild-design.md, and
+docs/superpowers/plans/2026-08-01-verification-measurement-training.md.
+
+Task 0 is complete in commit 9aad0d4. Implement provider Task 1: the versioned
+dataset and policy contracts. Define DatasetSnapshot, TaskRecord, CompletionSpec,
+the closed CheckSpec union, FeaturePolicy, Provenance, PolicyRef, and contract
+version constants. Add the canonical JSON fixture and TDD ingest-rejection
+tests for malformed data, unknown versions, duplicate or mismatched IDs,
+unregistered policies, policy-version mismatch, unknown completion modes, and
+caller-supplied expected values. Do not import the SP5 authoring package or
+implement reference execution yet. Run the focused suite, then ruff, ty, and
+the full pytest suite; stop if the plan and repository disagree.
+```
 
 ## Setup
 
